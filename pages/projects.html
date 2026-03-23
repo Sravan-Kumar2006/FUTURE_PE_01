@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Luminary AI Studio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.filter-bar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.filter-btn { font-size: 0.76rem; padding: 0.45rem 1.1rem; border-radius: 100px; background: transparent; color: var(--text-muted); border: 1px solid rgba(201,168,76,0.12); cursor: pointer; font-family: 'Outfit',sans-serif; transition: var(--transition); }
+.filter-btn.active, .filter-btn:hover { background: rgba(201,168,76,0.1); color: var(--gold); border-color: rgba(201,168,76,0.35); }
+.search-wrap { position: relative; margin-left: auto; }
+.search-wrap input { background: var(--obs-3); border: 1px solid rgba(201,168,76,0.12); border-radius: var(--r); padding: 0.55rem 1rem 0.55rem 2.4rem; color: var(--text-primary); font-family:'Outfit',sans-serif; font-size:0.84rem; outline:none; width:220px; transition:var(--transition); }
+.search-wrap input:focus { border-color:rgba(201,168,76,0.4); background:var(--obs-4); }
+.search-icon { position:absolute; left:0.8rem; top:50%; transform:translateY(-50%); color:var(--text-dim); font-size:0.85rem; pointer-events:none; }
+.proj-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; }
+@media (max-width: 1000px) { .proj-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 700px) { .proj-grid { grid-template-columns: 1fr; } }
+.proj-card { background: var(--obs-2); border: 1px solid rgba(201,168,76,0.1); border-radius: var(--r-lg); overflow: hidden; transition: var(--transition); cursor: pointer; }
+.proj-card:hover { border-color: rgba(201,168,76,0.28); transform: translateY(-3px); }
+.proj-card-top { padding: 1.8rem; }
+.proj-card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.proj-card-name { font-size: 1rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.2rem; }
+.proj-card-type { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+.proj-card-pages { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.proj-page-tag { font-size: 0.65rem; letter-spacing: 0.08em; background: rgba(201,168,76,0.07); border: 1px solid rgba(201,168,76,0.15); color: var(--gold); padding: 0.2rem 0.55rem; border-radius: 100px; }
+.proj-card-bottom { padding: 1rem 1.8rem; border-top: 1px solid rgba(201,168,76,0.07); display: flex; align-items: center; justify-content: space-between; }
+.proj-date { font-size: 0.74rem; color: var(--text-dim); }
+.proj-card-actions { display: flex; gap: 0.4rem; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6rem 2rem; text-align: center; gap: 1rem; }
+.empty-icon { font-size: 4rem; opacity: 0.2; }
+</style>
+</head>
+<body>
+<div class="cursor-glow"></div>
+<nav class="nav">
+  <a href="landing.html" class="nav-logo">Luminary <span>AI</span></a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link hide-mob">Dashboard</a>
+    <a href="generator.html" class="nav-link hide-mob">Generator</a>
+    <a href="projects.html" class="nav-link active hide-mob">Projects</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-gold btn-sm" onclick="window.location='generator.html'">+ New Project</button>
+    <div class="avatar" onclick="window.location='settings.html'">SK</div>
+  </div>
+</nav>
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Workspace</div>
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">◈</span> Dashboard</a>
+    <a href="generator.html" class="sidebar-item"><span class="icon">✦</span> Generator</a>
+    <a href="projects.html" class="sidebar-item active"><span class="icon">◉</span> Projects <span class="sidebar-badge">24</span></a>
+    <!-- <a href="templates.html" class="sidebar-item"><span class="icon">◎</span> Templates</a> -->
+    <!-- <a href="brand.html" class="sidebar-item"><span class="icon">◐</span> Brand Kit</a> -->
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a href="settings.html" class="sidebar-item"><span class="icon">◦</span> Settings</a>
+    <!-- <a href="billing.html" class="sidebar-item"><span class="icon">◦</span> Billing</a> -->
+    <a href="api.html" class="sidebar-item"><span class="icon">⌁</span> API &amp; Keys</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-plan">
+      <div class="plan-name">Studio Plan</div>
+      <div class="plan-desc">Unlimited projects</div>
+    </div>
+  </div>
+</aside>
+<div class="dashboard-wrap">
+  <div class="dashboard-content">
+    <div class="flex-between" style="margin-bottom:2rem">
+      <div>
+        <div class="section-label">Workspace</div>
+        <h1 class="serif" style="font-size:2rem;font-weight:400">My Projects</h1>
+        <p style="color:var(--text-muted);font-size:0.88rem">All your generated website content, organised by business.</p>
+      </div>
+      <button class="btn btn-gold btn-md" onclick="window.location='generator.html'">+ New Project ✦</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterProj('all',this)">All (24)</button>
+      <button class="filter-btn" onclick="filterProj('café',this)">Café</button>
+      <button class="filter-btn" onclick="filterProj('salon',this)">Salon</button>
+      <button class="filter-btn" onclick="filterProj('clinic',this)">Clinic</button>
+      <button class="filter-btn" onclick="filterProj('agency',this)">Agency</button>
+      <button class="filter-btn" onclick="filterProj('restaurant',this)">Restaurant</button>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search projects…" oninput="searchProj(this.value)">
+      </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="proj-grid" id="proj-grid"></div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+const PROJECTS = [
+  { icon:'☕', name:'The Golden Brew Café', type:'café', pages:['Homepage','About','Services','CTA'], date:'2 days ago' },
+  { icon:'✂️', name:'Velvet Touch Salon', type:'salon', pages:['Homepage','CTA'], date:'4 days ago' },
+  { icon:'🏥', name:'Clarity Health Clinic', type:'clinic', pages:['Homepage','About','Services','CTA','FAQ'], date:'1 week ago' },
+  { icon:'📊', name:'Apex Marketing Agency', type:'agency', pages:['Services','CTA'], date:'2 weeks ago' },
+  { icon:'🍽️', name:'Spice Route Restaurant', type:'restaurant', pages:['Homepage','About'], date:'3 weeks ago' },
+  { icon:'💪', name:'Iron Core Gym', type:'gym', pages:['Homepage','Services','CTA'], date:'3 weeks ago' },
+  { icon:'☕', name:'Bloom Coffee Co.', type:'café', pages:['Homepage','About','CTA'], date:'1 month ago' },
+  { icon:'✂️', name:'Crown & Glory Barbers', type:'salon', pages:['Homepage','Services'], date:'1 month ago' },
+  { icon:'📊', name:'NovaBrand Studio', type:'agency', pages:['Homepage','About','Services','CTA'], date:'1 month ago' },
+  { icon:'🏥', name:'Sunrise Dental Care', type:'clinic', pages:['Homepage','About','CTA'], date:'5 weeks ago' },
+  { icon:'🍽️', name:'The Noodle House', type:'restaurant', pages:['Homepage','Services'], date:'6 weeks ago' },
+  { icon:'👗', name:'Luxe & Co. Boutique', type:'boutique', pages:['Homepage','About','CTA'], date:'7 weeks ago' },
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+function renderProjects() {
+  const grid = document.getElementById('proj-grid');
+  const filtered = PROJECTS.filter(p => {
+    const typeMatch = currentFilter === 'all' || p.type === currentFilter;
+    const searchMatch = !currentSearch || p.name.toLowerCase().includes(currentSearch.toLowerCase());
+    return typeMatch && searchMatch;
+  });
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">◉</div><h3 class="serif" style="font-size:1.3rem;font-weight:300;color:var(--text-muted)">No projects found</h3><p style="font-size:0.85rem;color:var(--text-dim)">Try adjusting your filters or create a new project.</p><a href="generator.html" class="btn btn-gold btn-sm" style="margin-top:0.5rem">+ New Project</a></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map((p,i) => `
+    <div class="proj-card fade-up" style="animation-delay:${i*0.05}s" onclick="window.location='generator.html'">
+      <div class="proj-card-top">
+        <div class="proj-card-icon">${p.icon}</div>
+        <div class="proj-card-name">${p.name}</div>
+        <div class="proj-card-type">${p.type.charAt(0).toUpperCase()+p.type.slice(1)}</div>
+        <div class="proj-card-pages">${p.pages.map(pg=>`<span class="proj-page-tag">${pg}</span>`).join('')}</div>
+      </div>
+      <div class="proj-card-bottom">
+        <span class="proj-date">Created ${p.date}</span>
+        <div class="proj-card-actions">
+          <button class="icon-btn" title="Edit" onclick="event.stopPropagation();window.location='generator.html'">✎</button>
+          <button class="icon-btn" title="Copy all" onclick="event.stopPropagation();showToast('Content copied!','success')">⊕</button>
+          <button class="icon-btn" title="Delete" onclick="event.stopPropagation();this.closest('.proj-card').remove();showToast('Project deleted','success')">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterProj(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjects();
+}
+
+function searchProj(val) {
+  currentSearch = val;
+  renderProjects();
+}
+
+renderProjects();
+</script>
+</body>
+</html>

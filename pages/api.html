@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API & Keys — Luminary AI Studio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.key-card {
+  background: var(--obs-2); border: 1px solid rgba(201,168,76,0.1);
+  border-radius: var(--r-lg); padding: 1.5rem;
+  display: flex; align-items: center; gap: 1.2rem;
+  transition: var(--transition);
+}
+.key-card:hover { border-color: rgba(201,168,76,0.25); }
+.key-icon { width: 42px; height: 42px; border-radius: var(--r-sm); background: rgba(201,168,76,0.08); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.key-body { flex: 1; min-width: 0; }
+.key-name { font-size: 0.9rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.25rem; }
+.key-value { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.key-masked { background: var(--obs-3); border-radius: var(--r-xs); padding: 0.2rem 0.6rem; }
+.key-meta { font-size: 0.74rem; color: var(--text-dim); margin-top: 0.3rem; }
+.key-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+/* ── Endpoint card ── */
+.endpoint-card { background: var(--obs-2); border: 1px solid rgba(201,168,76,0.1); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 1rem; }
+.endpoint-header { padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: var(--transition); border-bottom: 1px solid rgba(201,168,76,0.08); }
+.endpoint-header:hover { background: rgba(201,168,76,0.04); }
+.method-badge { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; padding: 0.25rem 0.7rem; border-radius: var(--r-xs); min-width: 52px; text-align: center; }
+.method-get  { background: rgba(74,154,140,0.15);  color: var(--teal); }
+.method-post { background: rgba(201,168,76,0.15); color: var(--gold); }
+.method-delete { background: rgba(196,114,122,0.15); color: var(--rose); }
+.endpoint-path { font-family: 'Courier New', monospace; font-size: 0.84rem; color: var(--text-primary); }
+.endpoint-desc { font-size: 0.8rem; color: var(--text-muted); margin-left: auto; }
+.endpoint-body { padding: 1.5rem; display: none; }
+.endpoint-body.open { display: block; }
+
+/* ── Code panel ── */
+.code-tabs { display: flex; gap: 0; border-bottom: 1px solid rgba(201,168,76,0.1); margin-bottom: 1rem; }
+.code-tab { font-size: 0.75rem; padding: 0.5rem 1.2rem; cursor: pointer; color: var(--text-muted); background: transparent; border: none; border-bottom: 2px solid transparent; font-family: 'Outfit', sans-serif; transition: var(--transition); }
+.code-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ── Usage chart ── */
+.usage-heatmap { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.heat-cell { aspect-ratio: 1; border-radius: 3px; background: var(--obs-4); transition: var(--transition); cursor: pointer; }
+.heat-cell:hover { transform: scale(1.2); }
+.heat-0 { background: var(--obs-4); }
+.heat-1 { background: rgba(201,168,76,0.2); }
+.heat-2 { background: rgba(201,168,76,0.4); }
+.heat-3 { background: rgba(201,168,76,0.65); }
+.heat-4 { background: var(--gold); }
+
+/* ── Stat mini ── */
+.api-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.api-stat { background: var(--obs-2); border: 1px solid rgba(201,168,76,0.1); border-radius: var(--r); padding: 1.2rem; }
+.api-stat .label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+.api-stat .value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--text-primary); }
+.api-stat .sub { font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+/* ── Create key modal ── */
+.plan-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.perm-pill { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
+.perm-pill input { accent-color: var(--gold); width: auto; }
+</style>
+</head>
+<body>
+<div class="cursor-glow"></div>
+
+<nav class="nav">
+  <a href="landing.html" class="nav-logo">Luminary <span>AI</span></a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link hide-mob">Dashboard</a>
+    <a href="generator.html" class="nav-link hide-mob">Generator</a>
+    <a href="api.html" class="nav-link active hide-mob">API</a>
+  </div>
+  <div class="nav-actions">
+    <div class="avatar" onclick="window.location='settings.html'">SK</div>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Workspace</div>
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">◈</span> Dashboard</a>
+    <a href="generator.html" class="sidebar-item"><span class="icon">✦</span> Generator</a>
+    <a href="projects.html" class="sidebar-item"><span class="icon">◉</span> Projects</a>
+    <!-- <a href="templates.html" class="sidebar-item"><span class="icon">◎</span> Templates</a> -->
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Integrations</div>
+    <a href="api.html" class="sidebar-item active"><span class="icon">⌁</span> API &amp; Keys</a>
+    <!-- <a href="webhooks.html" class="sidebar-item"><span class="icon">⊕</span> Webhooks</a> -->
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a href="settings.html" class="sidebar-item"><span class="icon">◦</span> Settings</a>
+    <!-- <a href="billing.html" class="sidebar-item"><span class="icon">◦</span> Billing</a> -->
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-plan">
+      <div class="plan-name">Studio Plan</div>
+      <div class="plan-desc">API Access Enabled</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:31%"></div></div>
+      <div class="progress-label">3,100 / 10,000 API calls used</div>
+    </div>
+  </div>
+</aside>
+
+<div class="dashboard-wrap">
+  <div class="dashboard-content">
+
+    <!-- Header -->
+    <div class="flex-between" style="margin-bottom:2rem">
+      <div>
+        <div class="section-label">Developer Tools</div>
+        <h1 class="serif" style="font-size:2rem;font-weight:400">API &amp; Keys</h1>
+        <p style="color:var(--text-muted);font-size:0.88rem">Integrate Luminary into your apps, workflows, and tools.</p>
+      </div>
+      <button class="btn btn-gold btn-md" onclick="openModal('modal-create-key')">+ Create New Key</button>
+    </div>
+
+    <!-- API Stats -->
+    <div class="api-stats" style="margin-bottom:2rem">
+      <div class="api-stat fade-up delay-1">
+        <div class="label">API Calls (Month)</div>
+        <div class="value" id="stat-calls">0</div>
+        <div class="sub">↑ 240 this week</div>
+      </div>
+      <div class="api-stat fade-up delay-2">
+        <div class="label">Avg. Latency</div>
+        <div class="value">1.2s</div>
+        <div class="sub">↓ 0.3s improved</div>
+      </div>
+      <div class="api-stat fade-up delay-3">
+        <div class="label">Success Rate</div>
+        <div class="value">99.7%</div>
+        <div class="sub">Last 30 days</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:2rem;align-items:start">
+
+      <!-- Left column -->
+      <div>
+        <!-- API Keys -->
+        <div style="margin-bottom:2rem">
+          <div class="flex-between" style="margin-bottom:1rem">
+            <h3 class="serif" style="font-size:1.3rem;font-weight:400">Your API Keys</h3>
+            <span class="badge badge-gold">3 active</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem" id="keys-list">
+            <!-- Injected -->
+          </div>
+        </div>
+
+        <!-- Usage heatmap -->
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:1.2rem">
+            <h3 class="serif" style="font-size:1.2rem;font-weight:400">Usage Heatmap</h3>
+            <span style="font-size:0.75rem;color:var(--text-muted)">Last 28 days</span>
+          </div>
+          <div class="usage-heatmap" id="heatmap"></div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-top:1rem">
+            <span style="font-size:0.72rem;color:var(--text-dim)">Less</span>
+            <div style="display:flex;gap:3px">
+              <div class="heat-cell heat-0" style="width:14px;height:14px"></div>
+              <div class="heat-cell heat-1" style="width:14px;height:14px"></div>
+              <div class="heat-cell heat-2" style="width:14px;height:14px"></div>
+              <div class="heat-cell heat-3" style="width:14px;height:14px"></div>
+              <div class="heat-cell heat-4" style="width:14px;height:14px"></div>
+            </div>
+            <span style="font-size:0.72rem;color:var(--text-dim)">More</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: Endpoints + Code -->
+      <div>
+        <h3 class="serif" style="font-size:1.3rem;font-weight:400;margin-bottom:1rem">API Reference</h3>
+
+        <!-- Base URL -->
+        <div class="code-block" style="margin-bottom:1.5rem">
+          <span class="code-comment"># Base URL</span><br>
+          <span class="code-key">https://</span><span class="code-str">api.luminaryai.io/v1</span>
+          <button class="btn btn-dark btn-sm copy-btn" onclick="copyToClipboard('https://api.luminaryai.io/v1', this)" style="position:absolute;top:0.75rem;right:0.75rem">⊕ Copy</button>
+        </div>
+
+        <!-- Endpoints -->
+        <div id="endpoints">
+          <!-- Injected -->
+        </div>
+
+        <!-- Code example -->
+        <div class="card" style="margin-top:1.5rem">
+          <div class="flex-between" style="margin-bottom:1rem">
+            <h4 class="serif" style="font-size:1.1rem;font-weight:400">Quick Start</h4>
+          </div>
+          <div class="code-tabs">
+            <button class="code-tab active" onclick="showCode('js',this)">JavaScript</button>
+            <button class="code-tab" onclick="showCode('python',this)">Python</button>
+            <button class="code-tab" onclick="showCode('curl',this)">cURL</button>
+          </div>
+          <div id="code-js" class="code-block" style="margin-top:0;border-radius:0 0 var(--r) var(--r)">
+<span class="code-comment">// Install: npm install luminary-ai</span><br>
+<span class="code-key">import</span> { LuminaryAI } <span class="code-key">from</span> <span class="code-str">'luminary-ai'</span>;<br><br>
+<span class="code-key">const</span> client = <span class="code-key">new</span> LuminaryAI({ apiKey: <span class="code-str">'lum_sk_...'</span> });<br><br>
+<span class="code-key">const</span> content = <span class="code-key">await</span> client.generate({<br>
+&nbsp;&nbsp;businessName: <span class="code-str">'The Golden Brew'</span>,<br>
+&nbsp;&nbsp;type: <span class="code-str">'café'</span>,<br>
+&nbsp;&nbsp;location: <span class="code-str">'Hyderabad'</span>,<br>
+&nbsp;&nbsp;pages: [<span class="code-str">'homepage'</span>, <span class="code-str">'about'</span>, <span class="code-str">'cta'</span>]<br>
+});<br><br>
+console.log(content.homepage);
+          </div>
+          <div id="code-python" class="code-block" style="display:none;margin-top:0;border-radius:0 0 var(--r) var(--r)">
+<span class="code-comment"># Install: pip install luminary-ai</span><br>
+<span class="code-key">from</span> luminary_ai <span class="code-key">import</span> LuminaryAI<br><br>
+client = LuminaryAI(api_key=<span class="code-str">"lum_sk_..."</span>)<br><br>
+content = client.generate(<br>
+&nbsp;&nbsp;business_name=<span class="code-str">"The Golden Brew"</span>,<br>
+&nbsp;&nbsp;type=<span class="code-str">"café"</span>,<br>
+&nbsp;&nbsp;location=<span class="code-str">"Hyderabad"</span>,<br>
+&nbsp;&nbsp;pages=[<span class="code-str">"homepage"</span>, <span class="code-str">"about"</span>]<br>
+)<br><br>
+print(content[<span class="code-str">"homepage"</span>])
+          </div>
+          <div id="code-curl" class="code-block" style="display:none;margin-top:0;border-radius:0 0 var(--r) var(--r)">
+curl -X POST https://api.luminaryai.io/v1/generate \<br>
+&nbsp;&nbsp;-H <span class="code-str">"Authorization: Bearer lum_sk_..."</span> \<br>
+&nbsp;&nbsp;-H <span class="code-str">"Content-Type: application/json"</span> \<br>
+&nbsp;&nbsp;-d <span class="code-str">'{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"businessName": "The Golden Brew",</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"type": "café",</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-str">"pages": ["homepage", "about"]</span><br>
+&nbsp;&nbsp;<span class="code-str">}'</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Create Key Modal ── -->
+<div class="modal-overlay" id="modal-create-key">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="serif" style="font-size:1.4rem;font-weight:400">Create API Key</h3>
+      <button class="modal-close" onclick="closeModal('modal-create-key')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Key Name</label>
+      <input type="text" class="form-input" id="new-key-name" placeholder="e.g. Production, Development">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Permissions</label>
+      <div style="display:flex;flex-direction:column;gap:0.6rem">
+        <label class="perm-pill"><input type="checkbox" checked> Generate Content</label>
+        <label class="perm-pill"><input type="checkbox" checked> Read Projects</label>
+        <label class="perm-pill"><input type="checkbox"> Write Projects</label>
+        <label class="perm-pill"><input type="checkbox"> Manage Billing</label>
+      </div>
+    </div>
+    <div class="flex-between" style="margin-top:2rem">
+      <button class="btn btn-dark btn-md" onclick="closeModal('modal-create-key')">Cancel</button>
+      <button class="btn btn-gold btn-md" onclick="createKey()">Create Key ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Key Created Modal ── -->
+<div class="modal-overlay" id="modal-key-created">
+  <div class="modal">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:2.5rem;margin-bottom:0.8rem">✦</div>
+      <h3 class="serif" style="font-size:1.4rem;font-weight:400;margin-bottom:0.4rem">Key Created!</h3>
+      <p style="font-size:0.85rem;color:var(--text-muted)">Save this key — it won't be shown again.</p>
+    </div>
+    <div class="code-block" style="word-break:break-all;font-size:0.78rem" id="new-key-display">lum_sk_...</div>
+    <button class="btn btn-gold btn-md btn-full" style="margin-top:1rem" onclick="copyNewKey()">⊕ Copy Key</button>
+    <button class="btn btn-dark btn-sm btn-full" style="margin-top:0.75rem" onclick="closeModal('modal-key-created')">Done</button>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+// ── Inject keys ──
+const keys = [
+  { name:'Production', masked:'lum_sk_••••••••••••••••••••••••MnZq', created:'Jan 12, 2025', lastUsed:'Today', status:'active' },
+  { name:'Development', masked:'lum_sk_••••••••••••••••••••••••Xk4p', created:'Feb 3, 2025', lastUsed:'Yesterday', status:'active' },
+  { name:'Staging', masked:'lum_sk_••••••••••••••••••••••••Bp7w', created:'Mar 1, 2025', lastUsed:'3 days ago', status:'active' },
+];
+
+const list = document.getElementById('keys-list');
+keys.forEach(k => {
+  list.innerHTML += `
+    <div class="key-card">
+      <div class="key-icon">⌁</div>
+      <div class="key-body">
+        <div class="key-name">${k.name}</div>
+        <div class="key-value"><span class="key-masked">${k.masked}</span></div>
+        <div class="key-meta">Created ${k.created} · Last used ${k.lastUsed}</div>
+      </div>
+      <div class="key-actions">
+        <button class="btn btn-dark btn-sm" onclick="showToast('Key revealed in console','info')">Reveal</button>
+        <button class="btn btn-danger btn-sm" onclick="this.closest('.key-card').remove();showToast('Key revoked','success')">Revoke</button>
+      </div>
+    </div>`;
+});
+
+// ── Endpoints ──
+const endpoints = [
+  { method:'POST', path:'/v1/generate', desc:'Generate website content', body:`{
+  "businessName": "string",
+  "type": "café|salon|clinic|agency|...",
+  "location": "string",
+  "services": "string",
+  "audience": "string",
+  "pages": ["homepage","about","services","cta"]
+}`, response:`{
+  "id": "gen_abc123",
+  "homepage": [ { "label": "Hero", "headline": "...", "content": "..." } ],
+  "about": [ ... ],
+  "services": [ ... ],
+  "cta": [ ... ],
+  "usage": { "tokens": 420, "time_ms": 3210 }
+}` },
+  { method:'GET', path:'/v1/projects', desc:'List all projects', body:null, response:`[
+  { "id": "proj_123", "name": "...", "type": "café", "createdAt": "..." },
+  ...
+]` },
+  { method:'GET', path:'/v1/projects/:id', desc:'Get a single project', body:null, response:`{
+  "id": "proj_123", "name": "The Golden Brew",
+  "type": "café", "content": { ... }
+}` },
+  { method:'DELETE', path:'/v1/projects/:id', desc:'Delete a project', body:null, response:`{ "deleted": true }` },
+];
+
+const endEl = document.getElementById('endpoints');
+endpoints.forEach((ep, i) => {
+  const mClass = { POST:'method-post', GET:'method-get', DELETE:'method-delete' }[ep.method] || 'method-get';
+  endEl.innerHTML += `
+    <div class="endpoint-card">
+      <div class="endpoint-header" onclick="toggleEndpoint(${i})">
+        <span class="method-badge ${mClass}">${ep.method}</span>
+        <span class="endpoint-path">${ep.path}</span>
+        <span class="endpoint-desc">${ep.desc}</span>
+        <span style="color:var(--text-dim);font-size:0.8rem;margin-left:0.5rem" id="ep-arrow-${i}">▾</span>
+      </div>
+      <div class="endpoint-body" id="ep-body-${i}">
+        ${ep.body ? `<div style="margin-bottom:1rem"><div class="form-label" style="margin-bottom:0.5rem">Request Body</div><div class="code-block">${ep.body}</div></div>` : ''}
+        <div><div class="form-label" style="margin-bottom:0.5rem">Response</div><div class="code-block">${ep.response}</div></div>
+      </div>
+    </div>`;
+});
+
+function toggleEndpoint(i) {
+  const body = document.getElementById('ep-body-' + i);
+  const arrow = document.getElementById('ep-arrow-' + i);
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▴' : '▾';
+}
+
+// ── Heatmap ──
+const heatmap = document.getElementById('heatmap');
+const heatVals = [0,0,1,0,2,1,0, 1,2,3,2,1,0,0, 0,1,2,4,3,2,1, 1,3,2,1,0,1,2];
+heatVals.forEach(v => { heatmap.innerHTML += `<div class="heat-cell heat-${v}" title="${v*15} calls"></div>`; });
+
+// ── Code tabs ──
+function showCode(lang, btn) {
+  ['js','python','curl'].forEach(l => { document.getElementById('code-'+l).style.display = 'none'; });
+  document.getElementById('code-'+lang).style.display = 'block';
+  document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Create key ──
+let newKeyValue = '';
+function createKey() {
+  const name = document.getElementById('new-key-name').value.trim() || 'Unnamed';
+  newKeyValue = generateAPIKey('lum');
+  document.getElementById('new-key-display').textContent = newKeyValue;
+  closeModal('modal-create-key');
+  openModal('modal-key-created');
+  // Add to list
+  const list = document.getElementById('keys-list');
+  const card = document.createElement('div');
+  card.className = 'key-card';
+  card.innerHTML = `
+    <div class="key-icon">⌁</div>
+    <div class="key-body">
+      <div class="key-name">${name}</div>
+      <div class="key-value"><span class="key-masked">lum_sk_••••••••••••••••••••••••${newKeyValue.slice(-4)}</span></div>
+      <div class="key-meta">Created Today · Last used Never</div>
+    </div>
+    <div class="key-actions">
+      <button class="btn btn-dark btn-sm">Reveal</button>
+      <button class="btn btn-danger btn-sm" onclick="this.closest('.key-card').remove();showToast('Key revoked','success')">Revoke</button>
+    </div>`;
+  list.prepend(card);
+  showToast(`Key "${name}" created!`, 'success');
+}
+
+function copyNewKey() {
+  copyToClipboard(newKeyValue);
+  closeModal('modal-key-created');
+}
+
+// Animate stat
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => animateNumber(document.getElementById('stat-calls'), 0, 3100, 1500, ''), 400);
+});
+</script>
+</body>
+</html>

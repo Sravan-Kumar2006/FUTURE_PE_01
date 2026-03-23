@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — Luminary AI Studio</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.settings-tabs { display: flex; gap: 0; border-bottom: 1px solid rgba(201,168,76,0.1); margin-bottom: 2rem; }
+.stab { font-size: 0.82rem; padding: 0.75rem 1.5rem; cursor: pointer; color: var(--text-muted); background: transparent; border: none; border-bottom: 2px solid transparent; font-family: 'Outfit', sans-serif; transition: var(--transition); }
+.stab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.stab-panel { display: none; }
+.stab-panel.active { display: block; animation: fadeInUp 0.4s ease; }
+.settings-section { background: var(--obs-2); border: 1px solid rgba(201,168,76,0.1); border-radius: var(--r-lg); padding: 2rem; margin-bottom: 1.5rem; }
+.settings-section h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; margin-bottom: 0.3rem; }
+.settings-section .s-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.8rem; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(201,168,76,0.06); }
+.setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+.setting-info .setting-name { font-size: 0.88rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.2rem; }
+.setting-info .setting-desc { font-size: 0.78rem; color: var(--text-muted); }
+.avatar-large { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg,var(--gold-dark),var(--gold)); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--obsidian); border: 3px solid rgba(201,168,76,0.3); cursor: pointer; transition: var(--transition); }
+.avatar-large:hover { border-color: var(--gold); transform: scale(1.03); }
+.plan-card { background: linear-gradient(135deg,var(--obs-3),var(--obs-4)); border: 1px solid rgba(201,168,76,0.25); border-radius: var(--r-lg); padding: 1.8rem; }
+.plan-name-big { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--gold); }
+.plan-features-list { display: flex; flex-direction: column; gap: 0.6rem; margin: 1.2rem 0; }
+.plan-feature { display: flex; align-items: center; gap: 0.6rem; font-size: 0.84rem; color: var(--text-secondary); }
+.plan-feature::before { content: '✦'; font-size: 0.5rem; color: var(--gold); flex-shrink: 0; }
+.danger-zone { border-color: rgba(196,114,122,0.2); }
+.danger-zone h3 { color: var(--rose); }
+.color-picker-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.color-swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+.color-swatch.selected { border-color: var(--gold); transform: scale(1.15); }
+.notif-group { display: flex; flex-direction: column; gap: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="cursor-glow"></div>
+
+<nav class="nav">
+  <a href="landing.html" class="nav-logo">Luminary <span>AI</span></a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link hide-mob">Dashboard</a>
+    <a href="generator.html" class="nav-link hide-mob">Generator</a>
+    <a href="settings.html" class="nav-link active hide-mob">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <div class="avatar">SK</div>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Workspace</div>
+    <a href="dashboard.html" class="sidebar-item"><span class="icon">◈</span> Dashboard</a>
+    <a href="generator.html" class="sidebar-item"><span class="icon">✦</span> Generator</a>
+    <a href="projects.html" class="sidebar-item"><span class="icon">◉</span> Projects</a>
+    <!-- <a href="templates.html" class="sidebar-item"><span class="icon">◎</span> Templates</a> -->
+    <!-- <a href="brand.html" class="sidebar-item"><span class="icon">◐</span> Brand Kit</a> -->
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a href="settings.html" class="sidebar-item active"><span class="icon">◦</span> Settings</a>
+    <!-- <a href="billing.html" class="sidebar-item"><span class="icon">◦</span> Billing</a> -->
+    <a href="api.html" class="sidebar-item"><span class="icon">⌁</span> API &amp; Keys</a>
+    <a href="login.html" class="sidebar-item"><span class="icon">◦</span> Sign Out</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-plan">
+      <div class="plan-name">Studio Plan</div>
+      <div class="plan-desc">All features active</div>
+    </div>
+  </div>
+</aside>
+
+<div class="dashboard-wrap">
+  <div class="dashboard-content">
+
+    <div class="page-header" style="margin-bottom:2rem">
+      <div class="section-label">Account</div>
+      <h1 class="serif" style="font-size:2rem;font-weight:400">Settings</h1>
+      <p style="color:var(--text-muted);font-size:0.88rem">Manage your account, preferences, and plan.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="settings-tabs">
+      <button class="stab active" onclick="switchStab('profile',this)">Profile</button>
+      <button class="stab" onclick="switchStab('preferences',this)">Preferences</button>
+      <button class="stab" onclick="switchStab('notifications',this)">Notifications</button>
+      <button class="stab" onclick="switchStab('plan',this)">Plan &amp; Billing</button>
+      <button class="stab" onclick="switchStab('security',this)">Security</button>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="stab-panel active" id="panel-profile">
+      <div class="settings-section">
+        <h3>Profile Information</h3>
+        <p class="s-desc">Your public profile and account details.</p>
+        <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem">
+          <div class="avatar-large" title="Click to change photo">SK</div>
+          <div>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Photo upload coming soon','info')">Upload Photo</button>
+            <p style="font-size:0.75rem;color:var(--text-dim);margin-top:0.4rem">JPG, PNG or GIF. Max 2MB.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:1.2rem">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" value="Sravan">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" value="Kumar">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" value="sravan@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business / Company Name</label>
+          <input type="text" class="form-input" placeholder="Your company name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-input" value="Hyderabad, India">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea class="form-textarea" placeholder="Tell us a bit about yourself..."></textarea>
+        </div>
+        <button class="btn btn-gold btn-md" onclick="showToast('Profile saved!','success')">Save Changes ✦</button>
+      </div>
+    </div>
+
+    <!-- PREFERENCES -->
+    <div class="stab-panel" id="panel-preferences">
+      <div class="settings-section">
+        <h3>Interface</h3>
+        <p class="s-desc">Customize your studio experience.</p>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Default Business Type</div>
+            <div class="setting-desc">Pre-select a business type when opening the generator</div>
+          </div>
+          <select class="form-select" style="width:160px">
+            <option>Café</option><option>Salon</option><option>Clinic</option><option>Agency</option><option>None</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Default Tone</div>
+            <div class="setting-desc">Your preferred writing tone across generations</div>
+          </div>
+          <select class="form-select" style="width:160px">
+            <option>Warm & Friendly</option><option>Professional</option><option>Trendy</option><option>Strategic</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Auto-save Projects</div>
+            <div class="setting-desc">Automatically save generated content to projects</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Compact Sidebar</div>
+            <div class="setting-desc">Show only icons in the navigation sidebar</div>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Accent Color</div>
+            <div class="setting-desc">Choose your studio accent color</div>
+          </div>
+          <div class="color-picker-row">
+            <div class="color-swatch selected" style="background:#C9A84C" onclick="selectColor(this)" title="Gold"></div>
+            <div class="color-swatch" style="background:#4A9A8C" onclick="selectColor(this)" title="Teal"></div>
+            <div class="color-swatch" style="background:#C4727A" onclick="selectColor(this)" title="Rose"></div>
+            <div class="color-swatch" style="background:#8A6AC4" onclick="selectColor(this)" title="Violet"></div>
+            <div class="color-swatch" style="background:#4A7AC4" onclick="selectColor(this)" title="Sapphire"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Language &amp; Region</h3>
+        <p class="s-desc">Localization preferences for content generation.</p>
+        <div class="grid-2" style="gap:1.2rem">
+          <div class="form-group">
+            <label class="form-label">Language</label>
+            <select class="form-select"><option>English (US)</option><option>English (UK)</option><option selected>English (IN)</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date Format</label>
+            <select class="form-select"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select>
+          </div>
+        </div>
+        <button class="btn btn-gold btn-md" onclick="showToast('Preferences saved!','success')">Save Preferences ✦</button>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="stab-panel" id="panel-notifications">
+      <div class="settings-section">
+        <h3>Email Notifications</h3>
+        <p class="s-desc">Choose what emails you receive from Luminary.</p>
+        <div class="notif-group">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Generation Complete</div>
+              <div class="setting-desc">Email when a long-running generation finishes</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Weekly Summary</div>
+              <div class="setting-desc">Your weekly content generation report</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Product Updates</div>
+              <div class="setting-desc">New features, improvements, and announcements</div>
+            </div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Marketing Emails</div>
+              <div class="setting-desc">Tips, tutorials, and promotional offers</div>
+            </div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem">
+          <button class="btn btn-gold btn-md" onclick="showToast('Notification preferences saved!','success')">Save ✦</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN -->
+    <div class="stab-panel" id="panel-plan">
+      <div class="settings-section">
+        <h3>Current Plan</h3>
+        <p class="s-desc">Manage your Luminary subscription.</p>
+        <div class="plan-card">
+          <div class="badge badge-gold" style="margin-bottom:0.8rem">Active</div>
+          <div class="plan-name-big">Studio Plan</div>
+          <div style="font-size:2rem;font-family:'Cormorant Garamond',serif;font-weight:300;margin-top:0.3rem">₹2,399<span style="font-size:0.9rem;font-family:'Outfit',sans-serif;color:var(--text-muted)">/month</span></div>
+          <div class="plan-features-list">
+            <div class="plan-feature">Unlimited content generations</div>
+            <div class="plan-feature">All 9 business types</div>
+            <div class="plan-feature">All 7 page types including FAQ & Testimonials</div>
+            <div class="plan-feature">API access — 10,000 calls/month</div>
+            <div class="plan-feature">Priority AI generation (8–15s avg.)</div>
+            <div class="plan-feature">Content history & project management</div>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Redirecting to billing portal…','info')">Manage Billing</button>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Cancellation form sent to email','info')">Cancel Plan</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Usage This Month</h3>
+        <p class="s-desc">Your consumption for the current billing period.</p>
+        <div class="grid-2" style="gap:1rem">
+          <div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.4rem">Generations</div><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:100%"></div></div><div style="font-size:0.75rem;color:var(--text-dim);margin-top:0.3rem">72 / Unlimited</div></div>
+          <div><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.4rem">API Calls</div><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:31%"></div></div><div style="font-size:0.75rem;color:var(--text-dim);margin-top:0.3rem">3,100 / 10,000</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="stab-panel" id="panel-security">
+      <div class="settings-section">
+        <h3>Change Password</h3>
+        <p class="s-desc">Update your account password regularly to stay secure.</p>
+        <div class="form-group">
+          <label class="form-label">Current Password</label>
+          <input type="password" class="form-input" placeholder="••••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input type="password" class="form-input" placeholder="Min. 8 characters">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input type="password" class="form-input" placeholder="Repeat new password">
+        </div>
+        <button class="btn btn-gold btn-md" onclick="showToast('Password updated successfully!','success')">Update Password ✦</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>Two-Factor Authentication</h3>
+        <p class="s-desc">Add an extra layer of security to your account.</p>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Authenticator App (TOTP)</div>
+            <div class="setting-desc">Use Google Authenticator or similar</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('2FA setup coming soon','info')">Enable 2FA</button>
+        </div>
+      </div>
+
+      <div class="settings-section danger-zone">
+        <h3>Danger Zone</h3>
+        <p class="s-desc">Irreversible and destructive actions.</p>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Delete All Projects</div>
+            <div class="setting-desc">Permanently delete all your saved projects</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="showToast('Action requires email confirmation','info')">Delete All</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Delete Account</div>
+            <div class="setting-desc">Permanently delete your Luminary account and all data</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="showToast('Account deletion email sent','info')">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+function switchStab(panel, btn) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.stab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+function selectColor(el) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  showToast('Accent color updated!', 'success');
+}
+</script>
+</body>
+</html>
